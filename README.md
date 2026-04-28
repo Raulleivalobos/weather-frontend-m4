@@ -1,4 +1,4 @@
-# App de Clima - Módulo 4 (Lógica, Estadísticas y Seguridad)
+# ClimaCL - App de Pronóstico (Módulo 4: Lógica, Estadísticas y Seguridad)
 
 ## Descripción del Proyecto
 
@@ -6,7 +6,7 @@ Esta aplicación web interactiva muestra el pronóstico del clima actual y exten
 
 ## Enlaces
 
-- **Repositorio:** https://github.com/Raulleivalobos/weather-frontend-m4
+- **Repositorio:** [https://github.com/Raulleivalobos/weather-frontend-m4]
 
 ## Características Principales (Módulo 4)
 
@@ -14,26 +14,28 @@ Esta aplicación web interactiva muestra el pronóstico del clima actual y exten
 
 Se utiliza un arreglo de objetos (`localidades`) que permite una gestión centralizada de la información. Cada ciudad cuenta con un sub-arreglo de pronóstico semanal, facilitando la escalabilidad y el procesamiento de datos complejos.
 
-### 2. Lógica de Estadísticas con ES6
+### 2. Lógica de Estadísticas y Analítica con ES6
 
-Se implementó una función modular que procesa la información climática mediante:
+Se implementó una función modular matemática que procesa la información climática mediante:
 
 - **`flatMap`**: Para unificar temperaturas mínimas y máximas en un solo flujo de datos.
-- **`Reduce`**: Para calcular promedios semanales y determinar el clima predominante a través de un diccionario de frecuencias.
+- **`Reduce`**: Utilizado para calcular promedios semanales exactos y generar un diccionario de frecuencias que contabiliza los **días por tipo de clima**.
 - **Spread Operator (`...`)**: Para cálculos rápidos de valores extremos (Math.min/max).
 
-### 3. Interfaz Dinámica e Iconografía Inteligente
+### 3. Interfaz Dinámica, UI de Datos e Iconografía
 
-La vista de detalle genera el pronóstico extendido en tiempo real. Se desarrolló una lógica de mapeo que asigna automáticamente iconos de **FontAwesome** y clases de color según el estado del clima (ej. Sol para "Despejado", Nubes para "Nublado"), manteniendo la coherencia visual en toda la app.
+- **Panel de Estadísticas:** La vista de detalle genera tarjetas dinámicas e independientes para Mínima, Promedio y Máxima. Además, inyecta etiquetas (badges) visuales con el conteo exacto de días por condición climática.
+- **Iconos Inteligentes:** Se desarrolló una lógica de mapeo que asigna automáticamente iconos de **FontAwesome** y clases de color según el estado del clima (ej. Sol para "Despejado", Nubes para "Nublado"), inyectándolos dinámicamente en el pronóstico extendido.
 
-### 4. Seguridad y Prevención de XSS
+### 4. Seguridad (Prevención XSS) y Accesibilidad
 
-Siguiendo los estándares de seguridad de 2026, se evitó el uso de `innerHTML` para la inserción de datos sensibles. En su lugar, se utiliza la creación de nodos mediante `document.createElement` y la propiedad `textContent`, asegurando que cualquier entrada de datos sea tratada como texto plano y no como código ejecutable.
+- **DOM Seguro:** Siguiendo los estándares de seguridad de la industria, se erradicó el uso de `innerHTML` para la inserción de datos. Se utiliza la creación de nodos mediante `document.createElement` y la propiedad `textContent`, asegurando que cualquier entrada sea tratada como texto plano.
+- **SEO y Accesibilidad:** Optimización de etiquetas `<title>` y semántica HTML para mejorar el posicionamiento y la lectura por _screen readers_.
 
 ## Tecnologías Utilizadas
 
 - HTML5 Semántico
-- CSS3 (BEM & SASS)
+- CSS3 (Arquitectura BEM & SASS)
 - Bootstrap 5
 - JavaScript (ES6+, DOM Manipulation, XSS Protection)
 

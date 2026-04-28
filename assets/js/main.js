@@ -99,7 +99,7 @@ const localidades = [
 // ==========================================
 const getLugarById = (id) => localidades.find((lugar) => lugar.id === id);
 
-// FUNCIÓN DE MAPEO DE ICONOS: Identifica las clases de FontAwesome según el estado
+// Función auxiliar para mapear el texto del clima a un icono
 const getIconoClima = (estado) => {
     const mapas = {
         Despejado: "fa-sun text-warning",
@@ -107,7 +107,7 @@ const getIconoClima = (estado) => {
         Lluvia: "fa-cloud-showers-heavy text-primary",
         "Parcialmente nublado": "fa-cloud-sun text-secondary",
     };
-    return mapas[estado] || "fa-cloud text-muted"; // Valor por defecto
+    return mapas[estado] || "fa-cloud text-muted";
 };
 
 const calcularEstadisticas = (pronostico) => {
@@ -127,7 +127,8 @@ const calcularEstadisticas = (pronostico) => {
     );
     const resumen = `Semana mayormente ${estadoFrecuente.toLowerCase()}, con promedios de ${promSemana}°C.`;
 
-    return { minSemana, maxSemana, promSemana, resumen };
+    // Retornamos el objeto completo con conteoClima incluido
+    return { minSemana, maxSemana, promSemana, conteoClima, resumen };
 };
 
 // ==========================================
@@ -139,6 +140,7 @@ const vistaHome = document.querySelector("#vista-home");
 const vistaDetalle = document.querySelector("#vista-detalle");
 const btnVolver = document.querySelector("#btn-volver");
 
+// Helper para crear elementos HTML seguros
 const crearElemento = (etiqueta, clases = "", texto = "") => {
     const el = document.createElement(etiqueta);
     if (clases) el.className = clases;
@@ -147,7 +149,7 @@ const crearElemento = (etiqueta, clases = "", texto = "") => {
 };
 
 // ==========================================
-// 4. RENDERIZADO SEGURO (XSS)
+// 4. RENDERIZADO SEGURO
 // ==========================================
 const renderizarHome = () => {
     climaContainer.textContent = "";
@@ -197,30 +199,43 @@ const renderizarDetalle = (id) => {
 
     const stats = calcularEstadisticas(lugar.pronosticoSemanal);
 
+    // Plantilla de grilla actualizada para 3 columnas y recuadro de conteo
     detalleContainer.innerHTML = `
         <div class="card detail-view__card shadow-lg">
             <div class="card-body p-4 p-md-5">
                 <div class="row mb-5 align-items-center">
-                    <div class="col-md-6 text-center text-md-start">
+                    <div class="col-lg-5 text-center text-lg-start mb-4 mb-lg-0">
                         <h2 id="det-nombre" class="display-5 text-white fw-bold mb-2"></h2>
-                        <p class="fs-4 text-muted mb-4 mb-md-0"><i id="det-icono" class="fa-solid me-2"></i><span id="det-estado"></span> actual</p>
+                        <p class="fs-4 text-muted mb-0"><i id="det-icono" class="fa-solid me-2"></i><span id="det-estado"></span> actual</p>
                     </div>
-                    <div class="col-md-6">
-                        <div class="row g-3 text-center">
-                            <div class="col-6">
-                                <div class="p-3 rounded-3 border border-secondary" style="background-color: rgba(0,0,0,0.2);">
-                                    <h3 class="h6 text-muted mb-1">Mín. Semanal</h3>
-                                    <p id="det-min" class="h3 text-info mb-0"></p>
+                    <div class="col-lg-7">
+                        <div class="row g-2 text-center">
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 border border-secondary h-100 d-flex flex-column justify-content-center" style="background-color: rgba(0,0,0,0.2);">
+                                    <h3 class="h6 text-muted mb-1">Mín.</h3>
+                                    <p id="det-min" class="h4 text-info mb-0"></p>
                                 </div>
                             </div>
-                            <div class="col-6">
-                                <div class="p-3 rounded-3 border border-secondary" style="background-color: rgba(0,0,0,0.2);">
-                                    <h3 class="h6 text-muted mb-1">Máx. Semanal</h3>
-                                    <p id="det-max" class="h3 text-warning mb-0"></p>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 border border-secondary h-100 d-flex flex-column justify-content-center" style="background-color: rgba(0,0,0,0.2);">
+                                    <h3 class="h6 text-muted mb-1">Prom.</h3>
+                                    <p id="det-prom" class="h4 text-success mb-0"></p>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="p-2 rounded-3 border border-secondary h-100 d-flex flex-column justify-content-center" style="background-color: rgba(0,0,0,0.2);">
+                                    <h3 class="h6 text-muted mb-1">Máx.</h3>
+                                    <p id="det-max" class="h4 text-warning mb-0"></p>
                                 </div>
                             </div>
                             <div class="col-12">
-                                <div class="p-3 rounded-3 border border-secondary text-start" style="background-color: rgba(0,0,0,0.2);">
+                                <div class="p-3 rounded-3 border border-secondary text-start mt-1" style="background-color: rgba(0,0,0,0.2);">
+                                    <h3 class="h6 text-muted mb-3"><i class="fa-solid fa-chart-pie me-2"></i>Días por clima</h3>
+                                    <div id="det-conteo" class="d-flex flex-wrap gap-2"></div>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="p-3 rounded-3 border border-secondary text-start mt-1" style="background-color: rgba(0,0,0,0.2);">
                                     <h3 class="h6 text-muted mb-2"><i class="fa-solid fa-chart-line me-2"></i>Resumen estadístico</h3>
                                     <p id="det-resumen" class="text-white mb-0"></p>
                                 </div>
@@ -235,13 +250,27 @@ const renderizarDetalle = (id) => {
         </div>
     `;
 
+    // Inyección segura
     document.querySelector("#det-nombre").textContent = lugar.nombre;
     document.querySelector("#det-estado").textContent = lugar.estado;
     document.querySelector("#det-icono").className =
         `fa-solid ${lugar.icono} me-2`;
     document.querySelector("#det-min").textContent = `${stats.minSemana}°C`;
+    document.querySelector("#det-prom").textContent = `${stats.promSemana}°C`;
     document.querySelector("#det-max").textContent = `${stats.maxSemana}°C`;
     document.querySelector("#det-resumen").textContent = stats.resumen;
+
+    // Generación dinámica de etiquetas (badges) de días por clima
+    const conteoContainer = document.querySelector("#det-conteo");
+    Object.entries(stats.conteoClima).forEach(([estado, cantidad]) => {
+        const badgeTexto = `${cantidad} día(s) ${estado}`;
+        const badge = crearElemento(
+            "span",
+            "badge bg-dark border border-secondary px-3 py-2 text-light fw-normal fs-6",
+            badgeTexto,
+        );
+        conteoContainer.append(badge);
+    });
 
     const listaPronostico = document.querySelector("#det-pronostico");
 
@@ -261,15 +290,13 @@ const renderizarDetalle = (id) => {
             "text-muted w-50 text-center",
             dia.estado,
         );
-
         const tempsEl = crearElemento(
             "span",
             "w-25 text-end d-flex align-items-center justify-content-end",
         );
 
-        // AGREGAR ICONO DINÁMICO: Obtenemos las clases según el estado del día
         const iconoClase = getIconoClima(dia.estado);
-        const iconEl = crearElemento("i", `fa-solid ${iconoClase} me-3`); // me-3 para espacio antes de los números
+        const iconEl = crearElemento("i", `fa-solid ${iconoClase} me-3`);
 
         const minEl = crearElemento("span", "text-info me-2", `${dia.min}°`);
         const maxEl = crearElemento(
@@ -278,7 +305,6 @@ const renderizarDetalle = (id) => {
             `${dia.max}°`,
         );
 
-        // Ensamblado: El ícono se agrega antes que el min y el max
         tempsEl.append(iconEl, minEl, maxEl);
         item.append(nameEl, stateEl, tempsEl);
         listaPronostico.append(item);
